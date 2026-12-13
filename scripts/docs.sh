@@ -16,7 +16,8 @@ case "$docs_command" in
 esac
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-venv="$repository_root/.venv-docs"
+cd "$repository_root"
+venv="${SIGNAL_ECHO_DOCS_VENV:-$repository_root/.venv-docs}"
 requirements="$repository_root/requirements-docs.txt"
 installed_requirements="$venv/.installed-requirements.txt"
 
@@ -37,5 +38,4 @@ if ! cmp -s "$requirements" "$installed_requirements"; then
   cp "$requirements" "$installed_requirements"
 fi
 
-cd "$repository_root"
 exec "$venv/bin/python" -m mkdocs "$docs_command" "$@"

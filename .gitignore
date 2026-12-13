@@ -4,5 +4,5 @@
 /microservices/
 /libs/
 /terraform/
-/.venv-docs/
+/.venv-docs
 /site/

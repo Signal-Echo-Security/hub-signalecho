@@ -14,6 +14,8 @@ The default address is `http://127.0.0.1:8000`. Pass MkDocs options after the co
 scripts/docs.sh serve --dev-addr 127.0.0.1:8001
 ```
 
+For a checkout on a macOS external exFAT volume, set `SIGNAL_ECHO_DOCS_VENV` to an environment path on a native filesystem. This keeps macOS metadata files out of the installed MkDocs templates.
+
 ## Where content belongs
 
 - Use `docs/` for root architecture, onboarding, cross-repository boundaries, and source references. Register pages in `mkdocs.yml` and use relative Markdown links between pages.
