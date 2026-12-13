@@ -26,6 +26,12 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 - Write repository-facing material in English, with localized user-facing content where applicable. Use Conventional Commits, link the owning issue, and document the scope, validation, and deployment impact in the pull request.
 - A maintainer reviews and merges manually after resolving discussions and reviewing validation. Each dependent repository follows the branch policy documented in its own `AGENTS.md`.
 
+## Technical documentation
+
+- Maintain the root [engineering portal](./docs/index.md) in `docs/` using the Hub Platform MkDocs strategy. Put shared architecture, ownership, integration boundaries, and onboarding in the hub. Keep implementation instructions with their owning repositories and delivery acceptance in [the full specification](./SPECS-FULL-SIGNAL-ECHO.md).
+- Consult the applicable Hub Platform guidance and specifications listed in [Documentation sources](./docs/reference/source-material.md). Apply the relevant conventions through Signal Echo's own contracts, infrastructure owners, and GitHub workflow.
+- Preview with `scripts/docs.sh serve` and validate with `scripts/docs.sh build`. Keep the isolated Python environment and generated site out of Git. Use synthetic examples in published engineering material.
+
 ## Development
 
 - Use TypeScript, Node.js 26, stable React, and stable Yarn with strict Plug’n’Play and no `node_modules`. Pin exact versions when introducing the toolchain. Follow the relevant Hub Platform conventions and reuse only dependencies compatible with public distribution.

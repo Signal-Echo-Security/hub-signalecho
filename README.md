@@ -6,6 +6,16 @@ This is the root hub for Signal Echo product architecture, engineering documenta
 
 See the [full delivery specification](./SPECS-FULL-SIGNAL-ECHO.md) and the [Signal Echo GitHub Project](https://github.com/orgs/Signal-Echo-Security/projects/1).
 
+## Engineering documentation
+
+Start with the [engineering portal](./docs/index.md) for [onboarding](./docs/development/onboarding.md), repository ownership, and architectural and security boundaries. With Python 3.12 or newer available, run the site locally at `http://127.0.0.1:8000`.
+
+```sh
+scripts/docs.sh serve
+```
+
+Build and validate the static site in `site/` with `scripts/docs.sh build`.
+
 ## First release
 
 The first release is planned for Spain, with a Spanish-language site that works on mobile. It will start with fake bank notices and fake delivery messages sent by SMS or WhatsApp.
@@ -37,19 +47,7 @@ Infrastructure changes follow the Terraform repository’s issue-to-`master` wor
 
 ## Local workspace
 
-Clone each owner into the workspace checked out from this hub. These directories contain independent repositories and have their own issues and branches.
-
-```sh
-git clone https://github.com/Signal-Echo-Security/hub-signalecho.git
-cd hub-signalecho
-mkdir -p frontend microservices libs terraform
-git clone https://github.com/Signal-Echo-Security/signalecho-app.git frontend/signalecho-app
-git clone https://github.com/Signal-Echo-Security/api-signalecho.git microservices/api-signalecho
-git clone https://github.com/Signal-Echo-Security/signalecho-lib-contracts.git libs/signalecho-lib-contracts
-git clone https://github.com/Signal-Echo-Security/signalecho-terraformer.git terraform/signalecho-terraformer
-```
-
-Build the contracts library first, then follow the instructions in the app or API repository.
+Follow the [workspace setup](./docs/development/onboarding.md#assemble-the-application-workspace) to clone the owning repositories and build the contracts library before running the app or API.
 
 ## Contributing
 
