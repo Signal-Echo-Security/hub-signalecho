@@ -51,6 +51,26 @@ git clone https://github.com/Signal-Echo-Security/signalecho-terraformer.git ter
 
 Build the contracts library first, then follow the instructions in the app or API repository.
 
+## Portable application image
+
+Build from the root of the assembled workspace. The script packages the committed `HEAD` of the hub and each component and records their commit IDs on the image. Select the reviewed revisions for releases. The image builds their sources with Node 26 and Yarn Plug’n’Play. It runs the frontend and API on the same origin at port 8080 as a non-root user. Track app delivery in [Signal Echo App Delivery](https://github.com/orgs/Signal-Echo-Security/projects/2).
+
+```sh
+bash scripts/build-image.sh signal-echo:local
+```
+
+In the environment, provide the database URLs through its secret management. Run the migration using a migration role and start the app using the restricted runtime role. The current schema is `signalecho_community` and uses standard PostgreSQL types and indexes. PostgreSQL 17 is the lab validation line.
+
+```sh
+docker run --rm --env SIGNAL_ECHO_MIGRATION_DATABASE_URL signal-echo:local dist/framework/migrate.js
+docker run --rm --read-only --publish 127.0.0.1:8080:8080 \
+  --env SIGNAL_ECHO_COMMUNITY_DATABASE_URL signal-echo:local
+```
+
+Use `/healthz` for liveness, `/readyz` for database readiness and `/` for the public site. For a synthetic business check, send a new UUID and a separate synthetic summary to `POST /v1/community/submissions`. Review it from the authorized operator environment using `dist/framework/moderate.js publish <id> <reviewed-summary-file>`. Confirm the reviewed alert is listed at `GET /v1/community/alerts`. Retrying the same submission ID must leave one published alert.
+
+Kind and summary follow the app's public contract. See the [API instructions](https://github.com/Signal-Echo-Security/api-signalecho) for the moderation and migration interfaces. Deploy the approved public Signal Echo Docker Hub image by its immutable digest in Azure and DigitalOcean. Storm Harbor consumes the published image, endpoints and synthetic verification criteria when running its exercises.
+
 ## Contributing
 
 Use [GitHub Issues](https://github.com/Signal-Echo-Security/hub-signalecho/issues) for product ideas and implementation proposals. See [AGENTS.md](./AGENTS.md) for repository conventions. The project is intended to be open source. The license will be selected before code is released.
