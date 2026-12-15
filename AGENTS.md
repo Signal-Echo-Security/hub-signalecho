@@ -42,5 +42,5 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 ## Recovery
 
 - Plan for encrypted backups and verify restoration with a portable database copy outside the first provider’s failure domain. Keep recovery credentials and keys accessible through the agreed recovery process.
-- Use Cloudflare as the sole authoritative DNS for the lab. Keep records DNS-only. Exercise restoration of a missing or incorrect record, same-hostname HTTPS failover and rollback.
-- Start recovery exercises with synthetic data. Restore the application in another cloud, check the public URL and a previously confirmed report, and verify that repeated submissions do not duplicate reports. Record recovery time and observed data loss for Storm Harbor and Harbor Lens without including report contents.
+- Use Cloudflare as the sole authoritative DNS. Keep `lab.signalecho.io` on Azure and `recovery.signalecho.io` on the DigitalOcean recovery origin as DNS-only records. Exercise restoration of a missing or incorrect record and HTTPS validation.
+- Use synthetic data for two separate exercises. Serve from Azure during temporary DigitalOcean unavailability, and rebuild DigitalOcean from scratch after total resource loss. Verify a previously confirmed report and submission idempotency in both exercises. Record the observed recovery time and data loss in Storm Harbor and Harbor Lens without case content.
