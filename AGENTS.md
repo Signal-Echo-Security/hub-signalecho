@@ -30,8 +30,8 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 
 - Use TypeScript, Node.js 26, stable React, and stable Yarn with strict Plug’n’Play and no `node_modules`. Pin exact versions when introducing the toolchain. Follow the relevant Hub Platform conventions and reuse only dependencies compatible with public distribution.
 - Validate untrusted JSON at API boundaries. Reuse versioned TypeScript contracts between the web app and backend where they serve both callers.
-- Keep infrastructure reproducible with Terraform and portable Kubernetes manifests. Keep credentials and Terraform state out of Git. DigitalOcean is the first cloud under evaluation.
-- PostgreSQL is the proposed first datastore. Use relational data for stable fields and JSONB when variation in report data justifies it. Evaluate another database only for a distinct use case.
+- Own cloud accounts, billing, execution identities, state and DNS through Signal Echo Security. Keep credentials out of Git. Use DigitalOcean Kubernetes as the first lab and pin public Signal Echo Docker Hub images by digest.
+- Keep PostgreSQL authoritative for case data. Use DynamoDB in the lab for the rebuildable redacted alert projection and exercise its restoration to Azure Cosmos DB from PostgreSQL.
 
 ## Privacy and guidance
 
@@ -42,4 +42,5 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 ## Recovery
 
 - Plan for encrypted backups and verify restoration with a portable database copy outside the first provider’s failure domain. Keep recovery credentials and keys accessible through the agreed recovery process.
+- Use Cloudflare as the sole authoritative DNS for the lab. Keep records DNS-only. Exercise restoration of a missing or incorrect record, same-hostname HTTPS failover and rollback.
 - Start recovery exercises with synthetic data. Restore the application in another cloud, check the public URL and a previously confirmed report, and verify that repeated submissions do not duplicate reports. Record recovery time and observed data loss for Storm Harbor and Harbor Lens without including report contents.
