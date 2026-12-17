@@ -59,6 +59,8 @@ Build from the root of the assembled workspace. The script packages the committe
 bash scripts/build-image.sh signal-echo:local
 ```
 
+The build defaults to `linux/amd64`. For ARM64 intranet nodes use `bash scripts/build-image.sh signal-echo:intranet linux/arm64`. Deploy a registry digest that includes the platform verified on the target nodes.
+
 In the environment, provide the database URLs through its secret management. Run the migration using a migration role and start the app using the restricted runtime role. The current schema is `signalecho_community` and uses standard PostgreSQL types and indexes. PostgreSQL 17 is the lab validation line.
 
 ```sh
