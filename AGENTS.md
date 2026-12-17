@@ -31,7 +31,7 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 - Use TypeScript, Node.js 26, stable React, and stable Yarn with strict Plug’n’Play and no `node_modules`. Pin exact versions when introducing the toolchain. Follow the relevant Hub Platform conventions and reuse only dependencies compatible with public distribution.
 - Validate untrusted JSON at API boundaries. Reuse versioned TypeScript contracts between the web app and backend where they serve both callers.
 - Own cloud accounts, billing, execution identities, state and DNS through Signal Echo Security. Keep credentials out of Git. Use DigitalOcean Kubernetes as the first lab and pin public Signal Echo Docker Hub images by digest.
-- Keep PostgreSQL authoritative for case data. Use DynamoDB in the lab for the rebuildable redacted alert projection and exercise its restoration to Azure Cosmos DB from PostgreSQL.
+- Keep PostgreSQL authoritative for case data and alert publication. Use MongoDB for the rebuildable public projection. Use MongoDB Atlas Free for the synthetic lab and preserve the same driver, schema, and indexes across hosting providers.
 
 ## Privacy and guidance
 
@@ -43,4 +43,5 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 
 - Plan for encrypted backups and verify restoration with a portable database copy outside the first provider’s failure domain. Keep recovery credentials and keys accessible through the agreed recovery process.
 - Use Cloudflare as the sole authoritative DNS. Keep `lab.signalecho.io` on Azure and `recovery.signalecho.io` on the DigitalOcean recovery origin as DNS-only records. Exercise restoration of a missing or incorrect record and HTTPS validation.
+- Keep GCP as an alternate full recovery target. Qualify the application, PostgreSQL and the MongoDB projection there using the same product contracts. Any GCP lab hostname receives its own record.
 - Use synthetic data for two separate exercises. Serve from Azure during temporary DigitalOcean unavailability, and rebuild DigitalOcean from scratch after total resource loss. Verify a previously confirmed report and submission idempotency in both exercises. Record the observed recovery time and data loss in Storm Harbor and Harbor Lens without case content.
