@@ -71,8 +71,12 @@ Use `/healthz` for liveness, `/readyz` for database readiness and `/` for the pu
 
 Kind and summary follow the app's public contract. See the [API instructions](https://github.com/Signal-Echo-Security/api-signalecho) for the moderation and migration interfaces. When the MongoDB projection adapter is present, run `dist/framework/project-alerts.js` with the PostgreSQL URL and `SIGNAL_ECHO_ALERTS_MONGODB_URI` in the operator environment to rebuild the public feed.
 
-Deploy the approved Signal Echo Docker Hub image by its immutable digest in DigitalOcean, Azure and GCP. Storm Harbor consumes the published image, endpoints and synthetic verification criteria when running its exercises.
+Deploy the approved image from the Signal Echo Docker Hub namespace `signal-echo` by its immutable digest in DigitalOcean, Azure and GCP. Storm Harbor consumes the published image, endpoints and synthetic verification criteria when running its exercises.
 
 ## Contributing
 
-Use [GitHub Issues](https://github.com/Signal-Echo-Security/hub-signalecho/issues) for product ideas and implementation proposals. See [AGENTS.md](./AGENTS.md) for repository conventions. The project is intended to be open source. The license will be selected before code is released.
+Use [GitHub Issues](https://github.com/Signal-Echo-Security/hub-signalecho/issues) for product ideas and implementation proposals. See [AGENTS.md](./AGENTS.md) for repository conventions.
+
+## License
+
+Signal Echo source code is licensed under [Apache-2.0](./LICENSE). Third-party components and assets retain their applicable terms.

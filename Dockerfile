@@ -41,6 +41,7 @@ RUN VITE_SIGNAL_ECHO_COMMUNITY_LIVE=true node /opt/yarn/bin/yarn.js build
 
 FROM node-base AS runtime
 WORKDIR /workspace/microservices/api-signalecho
+LABEL org.opencontainers.image.licenses="Apache-2.0"
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
@@ -54,6 +55,7 @@ COPY --from=api-runtime-deps /workspace/microservices/api-signalecho/.yarn/unplu
 COPY --from=api-build /workspace/microservices/api-signalecho/dist ./dist
 COPY microservices/api-signalecho/migrations/001-community.sql ./migrations/001-community.sql
 COPY --from=web-build /workspace/frontend/signalecho-app/dist /workspace/web
+COPY LICENSE /usr/share/licenses/signal-echo/LICENSE
 
 USER 1000:1000
 EXPOSE 8080
