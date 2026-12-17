@@ -30,7 +30,7 @@ Signal Echo is maintained by Signal Echo Security. The first release focuses on 
 
 - Use TypeScript, Node.js 26, stable React, and stable Yarn with strict Plug’n’Play and no `node_modules`. Pin exact versions when introducing the toolchain. Follow the relevant Hub Platform conventions and reuse only dependencies compatible with public distribution.
 - Validate untrusted JSON at API boundaries. Reuse versioned TypeScript contracts between the web app and backend where they serve both callers.
-- Restrict inbound access to the shared development web app and API to the authorized Signal Echo intranet. Keep development endpoints, DNS and origins private.
+- Run shared development and tests in Kubernetes with synthetic data. Restrict the web app and API to the authorized Signal Echo intranet. Reuse the existing PostgreSQL and MongoDB services in `ix-infra` with dedicated Signal Echo development databases and credentials.
 - Own cloud accounts, billing, execution identities, state and DNS through Signal Echo Security. Keep credentials out of Git. Use DigitalOcean Kubernetes as the first lab and pin public Signal Echo Docker Hub images by digest.
 - Keep PostgreSQL authoritative for case data and alert publication. Use MongoDB for the rebuildable public projection. Use MongoDB Atlas Free for the synthetic lab and preserve the same driver, schema, and indexes across hosting providers.
 
