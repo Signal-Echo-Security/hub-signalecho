@@ -7,7 +7,7 @@ context="$(mktemp -d)"
 trap 'rm -rf -- "$context"' EXIT
 
 hub_revision="$(git -C "$root" rev-parse HEAD)"
-git -C "$root" archive "$hub_revision" Dockerfile .dockerignore | tar -xf - -C "$context"
+git -C "$root" archive "$hub_revision" Dockerfile .dockerignore LICENSE | tar -xf - -C "$context"
 
 export_component() {
   local path="$1"
