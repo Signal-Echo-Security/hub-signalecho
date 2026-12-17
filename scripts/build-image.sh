@@ -3,6 +3,11 @@ set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 image="${1:-signal-echo:local}"
+platform="${2:-linux/amd64}"
+case "$platform" in
+  linux/amd64|linux/arm64) ;;
+  *) printf 'Use linux/amd64 or linux/arm64.\n' >&2; exit 2 ;;
+esac
 context="$(mktemp -d)"
 trap 'rm -rf -- "$context"' EXIT
 
@@ -25,7 +30,7 @@ contracts_revision="$(export_component libs/signalecho-lib-contracts)"
 api_revision="$(export_component microservices/api-signalecho)"
 web_revision="$(export_component frontend/signalecho-app)"
 
-docker build --platform linux/amd64 --tag "$image" \
+docker build --platform "$platform" --tag "$image" \
   --label "org.opencontainers.image.revision=$hub_revision" \
   --label "io.signalecho.source.contracts=$contracts_revision" \
   --label "io.signalecho.source.api=$api_revision" \
