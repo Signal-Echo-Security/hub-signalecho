@@ -37,8 +37,19 @@ The hub owns this specification and architecture decisions. Nested checkouts ret
 
 ### Identity integration
 
-1. Use the existing api-auth personal provider flow and maintained GitHub, LinkedIn and Google adapters. Verify approved callback and client contracts in the owning service before integration. Keep provider credentials and orchestration under api-auth.
-2. Use the system browser and a validated return link for native sign-in. Bind the OAuth state and PKCE proof to the attempt. Use the approved secure session storage design. For web, use the approved same-origin session/BFF pattern and secure browser cookies.
+Sign-in is optional. A person can check a message, read guidance, prepare and print a local draft, or submit a separate community warning without an account. When someone chooses to save a private case, offer sign-in and let them review what will be saved. Returning from sign-in never uploads a draft or links an earlier anonymous submission to an account.
+
+iot.EraX owns the shared server-side adapters and provider credentials. Signal Echo consumes the approved `api-auth` service contract. Keep the public build independent of private packages and provider accounts.
+
+| Provider plan | Conditions for showing a sign-in option |
+| --- | --- |
+| GitHub, LinkedIn and Google | Verify the shared adapter through the identity service and qualify it for the Signal Echo client, channel and environment. |
+| Microsoft and Apple | Add each provider to the shared identity contract and service first. Apply the same client and callback checks independently to each provider. |
+
+These are delivery targets. Show only providers enabled for the current client. An unavailable provider must leave the anonymous experience usable.
+
+1. Require the identity authority to support Signal Echo as a distinct product. Bind each client to its product, issuer, audience and allowed callbacks on the server. Separate web and Android registrations and isolate development from production. Reject sessions and callbacks issued for Talent or any other client. Never select a product from browser input.
+2. Use a same-origin backend for the web session with Secure, HttpOnly cookies and Origin and CSRF checks. On Android use the system browser, verified return links and protected session storage. Bind state and PKCE to the sign-in attempt. Keep drafts, case identifiers and message text out of identity requests, redirects and telemetry.
 3. Add corporate capabilities as a module in iot.EraX Console through the owning Platform repository and issue. Use api-foundation for canonical Company, membership and entitlements. Use versioned APIs and scoped access. Signal Echo owns incident rules. A corporate administrator’s access is scoped to authorized company incidents.
 4. Apply independent tests for person, Company, participant and moderator authorization. Require explicit user action for any sharing across contexts and record consent and purpose.
 
@@ -78,9 +89,19 @@ Match the 25 locale distinctions in the Harbor Lens catalog. Use RTL for `ar`, `
 
 ### 3. Personal sessions and private cases
 
-- Integrate GitHub, LinkedIn and Google through api-auth. Verify identity linking, session expiry, mobile browser return and recovery from failed sign-in.
+- Implement the [identity integration](#identity-integration) one provider at a time. Require proof of control before linking accounts. A matching email alone is insufficient.
 - Allow a person to explicitly save or delete a case and export a reviewable incident summary. Keep formal reporting in the named official channel. Use idempotency for report creation and transitions.
-- Exit evidence: identity journeys, tenant isolation, retention/deletion and export authorization pass with synthetic data.
+
+Use synthetic accounts and cases to verify these outcomes before enabling each provider.
+
+| Scenario | Expected result |
+| --- | --- |
+| Sign-in is unavailable, cancelled or denied | The person can continue anonymously. The local draft stays on the device. Error text and keyboard focus work in the selected locale, including RTL. |
+| A person signs in to save a draft | Review the draft locally first. Save only after confirmation and show exactly one private case even if the request is retried. |
+| A signed-in person submits a community warning | Only the summary the person approves enters moderation. Send it without session credentials or a private case reference. |
+| The browser or app receives a replayed, expired or cross-client return | Reject the attempt without creating a session. A fresh attempt can succeed. |
+| Two people use the same device, or a session expires | Logout or expiry removes access to private data. The next person cannot read, export or delete the previous person's cases. Verify the owner's retention and deletion controls. |
+| A provider returns a work email or an address already used elsewhere | No automatic account link or Company access. Corporate operations require an authorized Console session, membership and entitlements. |
 
 ### 4. Reviewed community warnings
 
