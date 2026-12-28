@@ -16,7 +16,7 @@ The first release is planned for Spain, with a Spanish-language site that works 
 
 ## Technical direction
 
-The stack uses TypeScript, Node.js 26, React, and Yarn Plug’n’Play. Kubernetes and Terraform support reproducible deployments. DigitalOcean is the first deployment target under evaluation, with PostgreSQL proposed as the initial datastore.
+The stack uses TypeScript, Node.js 26, React, and Yarn Plug’n’Play. Kubernetes and Terraform support reproducible deployments. DigitalOcean is the first cloud target. PostgreSQL holds the authoritative records. MongoDB stores a rebuildable projection of reviewed public alerts.
 
 Signal Echo will also provide a reference workload for Storm Harbor. The first recovery exercise will use synthetic data to restore the site and its data in a second cloud, confirm the public URL and a saved incident report, and measure recovery time and data loss.
 
@@ -57,9 +57,19 @@ Build from the root of the assembled workspace. The script packages the committe
 
 ```sh
 bash scripts/build-image.sh signal-echo:local
+bash scripts/check-image.sh signal-echo:local
 ```
 
-The build defaults to `linux/amd64`. For ARM64 intranet nodes use `bash scripts/build-image.sh signal-echo:intranet linux/arm64`. Deploy a registry digest that includes the platform verified on the target nodes.
+Both scripts default to `linux/amd64`. To check the package for ARM64 intranet nodes, run these commands on a native or emulation-capable host.
+
+```sh
+bash scripts/build-image.sh signal-echo:intranet linux/arm64
+bash scripts/check-image.sh signal-echo:intranet linux/arm64
+```
+
+The check compares the local image's platform, runtime user, startup command, license and four revision labels with the assembled workspace. It runs the packaged API and static site on loopback inside a read-only container with external networking disabled. It checks both health endpoints, loads the JavaScript and CSS, submits the same synthetic warning twice, verifies that it stays private and confirms that only one reviewed warning appears after moderation and a further retry.
+
+The check uses the image's Node entrypoint with an in-memory SQLite fixture. Test the normal startup command with PostgreSQL, the MongoDB projection and the target cluster separately before release.
 
 In the environment, provide the database URLs through its secret management. Run the migration using a migration role and start the app using the restricted runtime role. The current schema is `signalecho_community` and uses standard PostgreSQL types and indexes. PostgreSQL 17 is the lab validation line.
 
@@ -73,7 +83,7 @@ Use `/healthz` for liveness, `/readyz` for database readiness and `/` for the pu
 
 Kind and summary follow the app's public contract. See the [API instructions](https://github.com/Signal-Echo-Security/api-signalecho) for the moderation and migration interfaces. When the MongoDB projection adapter is present, run `dist/framework/project-alerts.js` with the PostgreSQL URL and `SIGNAL_ECHO_ALERTS_MONGODB_URI` in the operator environment to rebuild the public feed.
 
-Deploy the approved image from the Signal Echo Docker Hub namespace `signal-echo` by its immutable digest in DigitalOcean, Azure and GCP. Storm Harbor consumes the published image, endpoints and synthetic verification criteria when running its exercises.
+After release approval, verify anonymous pulls of both platforms from [`docker.io/ferreiraad/signal-echo`](https://hub.docker.com/r/ferreiraad/signal-echo). Use the same published multi-platform digest in DigitalOcean, Azure and GCP. Storm Harbor consumes the published image, endpoints and synthetic verification criteria when running its exercises.
 
 ## Contributing
 
