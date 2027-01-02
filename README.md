@@ -69,7 +69,25 @@ bash scripts/check-image.sh signal-echo:intranet linux/arm64
 
 The check compares the local image's platform, runtime user, startup command, license and four revision labels with the assembled workspace. It runs the packaged API and static site on loopback inside a read-only container with external networking disabled. It checks both health endpoints, loads the JavaScript and CSS, submits the same synthetic warning twice, verifies that it stays private and confirms that only one reviewed warning appears after moderation and a further retry.
 
-The check uses the image's Node entrypoint with an in-memory SQLite fixture. Test the normal startup command with PostgreSQL, the MongoDB projection and the target cluster separately before release.
+This check uses the image's Node entrypoint with an in-memory SQLite fixture.
+
+### Native startup with PostgreSQL
+
+The [native runtime workflow](.github/workflows/native-runtime.yml) builds on a Linux ARM64 runner with pinned component revisions. It checks the package and then starts the server with its normal command. When updating a release candidate, review the three component pins and the Terraformer revision that supplies the database grants.
+
+To repeat the startup test, first build and check the image for your Docker engine's native architecture. Use the same image tag below. Both images must already be local. The script reads the committed grants from the Terraformer checkout.
+
+```sh
+postgres=postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+docker pull "$postgres"
+bash scripts/check-postgres.sh signal-echo:intranet "$postgres"
+```
+
+The test creates a temporary PostgreSQL 17 database in memory and separate migration and application logins. Its containers share an isolated loopback interface with no published ports. The server runs with half a CPU and 384 MiB of memory. It must serve `/healthz` within the intranet startup budget of 120 seconds and then pass `/readyz`. A synthetic submission must remain private until moderation and produce a single reviewed alert after a retry.
+
+This test covers PostgreSQL-only development. Verify registry pulls, startup on the target cluster, network policy and the optional MongoDB projection separately before their respective rollouts.
+
+### Deployment checks
 
 In the environment, provide the database URLs through its secret management. Run the migration using a migration role and start the app using the restricted runtime role. The current schema is `signalecho_community` and uses standard PostgreSQL types and indexes. PostgreSQL 17 is the lab validation line.
 

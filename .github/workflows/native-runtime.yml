@@ -1,0 +1,65 @@
+name: Native runtime
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/native-runtime.yml
+      - Dockerfile
+      - .dockerignore
+      - scripts/**
+  push:
+    branches: [develop]
+    paths:
+      - .github/workflows/native-runtime.yml
+      - Dockerfile
+      - .dockerignore
+      - scripts/**
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    name: ARM64 startup and PostgreSQL
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      POSTGRES_IMAGE: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Signal-Echo-Security/signalecho-lib-contracts
+          ref: 56dba2fb2c6a6084ff8c0fe0906a1378203b3d09
+          path: libs/signalecho-lib-contracts
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Signal-Echo-Security/api-signalecho
+          ref: 7a5e49f144a099c030d25348b3c67a749de4634f
+          path: microservices/api-signalecho
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Signal-Echo-Security/signalecho-app
+          ref: 25e37a24f0242c096e24b688a51695d07c68921f
+          path: frontend/signalecho-app
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Signal-Echo-Security/signalecho-terraformer
+          ref: ca28164f2a9d6d536332277f4ce9d01e1345023f
+          path: terraform/signalecho-terraformer
+          persist-credentials: false
+      - name: Build and verify the committed ARM64 image
+        run: |
+          test "$(uname -m)" = aarch64
+          bash scripts/build-image.sh signal-echo:ci linux/arm64
+          bash scripts/check-image.sh signal-echo:ci linux/arm64
+      - name: Check normal startup with isolated PostgreSQL
+        run: |
+          docker pull "$POSTGRES_IMAGE"
+          bash scripts/check-postgres.sh signal-echo:ci "$POSTGRES_IMAGE"
