@@ -1,0 +1,82 @@
+site_name: Signal Echo Engineering
+site_description: Architecture, integration contracts, and engineering onboarding for Signal Echo
+repo_url: https://github.com/Signal-Echo-Security/hub-signalecho
+repo_name: Signal-Echo-Security/hub-signalecho
+edit_uri: edit/develop/docs/
+docs_dir: docs
+site_dir: site
+dev_addr: 127.0.0.1:8000
+strict: true
+
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+theme:
+  name: material
+  language: en
+  font: false
+  icon:
+    logo: material/radar
+    repo: fontawesome/brands/github
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Product: product/overview.md
+  - Architecture:
+      - System overview: architecture/overview.md
+      - Repository map: architecture/repository-map.md
+      - APIs and shared contracts: architecture/contracts.md
+  - Engineering:
+      - Start here: development/onboarding.md
+      - Delivery workflow: development/delivery-workflow.md
+      - Documentation guide: contributing/documentation.md
+  - Security and privacy: security/overview.md
+  - Infrastructure and recovery: infrastructure/recovery.md
+  - Reference: reference/source-material.md
